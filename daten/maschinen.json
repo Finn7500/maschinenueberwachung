@@ -1,0 +1,20 @@
+[
+  {
+    "id": "M01",
+    "name": "Drehmaschine",
+    "max_temperatur_c": 80,
+    "max_drehzahl_u_min": 3000
+  },
+  {
+    "id": "M02",
+    "name": "Fraesmaschine",
+    "max_temperatur_c": 75,
+    "max_drehzahl_u_min": 6000
+  },
+  {
+    "id": "M03",
+    "name": "Bohrmaschine",
+    "max_temperatur_c": 70,
+    "max_drehzahl_u_min": 2500
+  }
+]
