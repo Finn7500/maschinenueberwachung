@@ -37,7 +37,7 @@ public class Ueberwachung {
     // ---------- Observer an- und abmelden ----------
 
     public void anmelden(MaschinenObserver o) {
-        if (!observer.contains(o)) {    // nicht doppelt anmelden
+        if (o != null && !observer.contains(o)) {    // nicht doppelt anmelden
             observer.add(o);
         }
     }
@@ -48,6 +48,10 @@ public class Ueberwachung {
 
     public boolean istAngemeldet(MaschinenObserver o) {
         return observer.contains(o);
+    }
+
+    public int getAnzahlObserver() {
+        return observer.size();
     }
 
     // ---------- Kern: neuer Messwert ----------
@@ -73,7 +77,9 @@ public class Ueberwachung {
     }
 
     private void benachrichtigeObserver(Maschine maschine, Messwert messwert) {
-        for (MaschinenObserver o : observer) {
+        // Über eine Kopie laufen: Falls sich ein Observer währenddessen
+        // abmeldet, gibt es so keinen Fehler (ConcurrentModificationException).
+        for (MaschinenObserver o : List.copyOf(observer)) {
             o.aktualisiere(maschine, messwert);
         }
     }

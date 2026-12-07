@@ -1,11 +1,11 @@
 package model;
 
 /**
- * Eine überwachte Maschine mit ihren Grenzwerten (aus maschinen.json)
+ * Eine überwachte Maschine mit ihren Grenzwerten (aus maschinen.csv)
  * und dem zuletzt gemessenen Wert.
  *
  * Die Grenzwert-Prüfung steckt hier, weil die Maschine ihre eigenen
- * Grenzwerte kennt ("Information Expert" – wer die Daten hat, macht die Regel).
+ * Grenzwerte kennt ("Information Expert": wer die Daten hat, macht die Regel).
  */
 public class Maschine {
 
@@ -16,13 +16,19 @@ public class Maschine {
     private Messwert aktuellerMesswert;   // null, solange noch nichts gemessen wurde
 
     public Maschine(String id, String name, double maxTemperaturC, int maxDrehzahlUMin) {
-        this.id = id;
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Maschinen-ID fehlt");
+        }
+        if (maxTemperaturC <= 0 || maxDrehzahlUMin <= 0) {
+            throw new IllegalArgumentException("Grenzwerte müssen größer als 0 sein (" + id + ")");
+        }
+        this.id = id.trim().toUpperCase();
         this.name = name;
         this.maxTemperaturC = maxTemperaturC;
         this.maxDrehzahlUMin = maxDrehzahlUMin;
     }
 
-    /** Regel: Alarm erst, wenn der Wert ÜBER dem Maximum liegt (80 °C ist noch ok). */
+    /** Regel: Alarm erst, wenn der Wert ÜBER dem Maximum liegt (genau 80 °C ist noch ok). */
     public boolean istTemperaturZuHoch(Messwert messwert) {
         return messwert.getTemperaturC() > maxTemperaturC;
     }
