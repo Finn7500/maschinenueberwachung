@@ -62,7 +62,7 @@ public class MesswertCsvDatei {
             }
             try {
                 messwerte.add(zeileUmwandeln(zeile));
-            } catch (IllegalArgumentException | DateTimeParseException e) {
+            } catch (IllegalArgumentException e) {
                 fehler.add("Zeile " + (i + 1) + " übersprungen: " + e.getMessage());
             }
         }
@@ -75,13 +75,37 @@ public class MesswertCsvDatei {
         if (teile.length != SPALTEN) {
             throw new IllegalArgumentException(SPALTEN + " Spalten erwartet, " + teile.length + " gefunden");
         }
-        LocalDateTime zeitpunkt = LocalDateTime.parse(teile[0].trim());
+        LocalDateTime zeitpunkt = zeitpunktLesen(teile[0]);
         String maschinenId      = teile[1].trim();
-        double temperatur       = Double.parseDouble(teile[2].trim().replace(',', '.'));
-        int drehzahl            = Integer.parseInt(teile[3].trim());
-        Status status           = Status.valueOf(teile[4].trim().toUpperCase());
+        double temperatur       = zahlLesen(teile[2], "Temperatur");
+        int drehzahl            = ganzzahlLesen(teile[3], "Drehzahl");
+        Status status           = Status.vonText(teile[4]);
 
         // Die restliche Prüfung (negative Drehzahl usw.) macht der Messwert-Konstruktor selbst
         return new Messwert(zeitpunkt, maschinenId, temperatur, drehzahl, status);
+    }
+
+    private LocalDateTime zeitpunktLesen(String text) {
+        try {
+            return LocalDateTime.parse(text.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Ungültiger Zeitpunkt \"" + text.trim() + "\"");
+        }
+    }
+
+    private int ganzzahlLesen(String text, String feld) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(feld + " ist keine ganze Zahl: \"" + text.trim() + "\"");
+        }
+    }
+
+    private double zahlLesen(String text, String feld) {
+        try {
+            return Double.parseDouble(text.trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(feld + " ist keine Zahl: \"" + text.trim() + "\"");
+        }
     }
 }
