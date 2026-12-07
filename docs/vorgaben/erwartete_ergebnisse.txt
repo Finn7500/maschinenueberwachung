@@ -1,0 +1,4 @@
+M01 bei 85 °C: Temperaturalarm. 
+M02 bei 6500 U/min: Drehzahlalarm. 
+M03: kein Grenzwertalarm. 
+M99: unbekannte Maschine, Datensatz abweisen/protokollieren. Anzeige und Alarm sollen unabhängig registrierbare Observer sein.

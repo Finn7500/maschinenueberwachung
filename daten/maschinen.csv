@@ -1,0 +1,4 @@
+id;name;max_temperatur_c;max_drehzahl_u_min
+M01;Drehmaschine;80;3000
+M02;Fraesmaschine;75;6000
+M03;Bohrmaschine;70;2500
