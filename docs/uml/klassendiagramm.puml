@@ -1,0 +1,186 @@
+@startuml klassendiagramm
+title Maschinenüberwachung – Klassendiagramm
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+
+package app {
+  class Main {
+    - {static} MASCHINEN_DATEI : Path
+    + {static} main(args : String[]) : void
+  }
+}
+
+package controller {
+  class UeberwachungsController {
+    - ueberwachung : Ueberwachung
+    - protokoll : Ereignisprotokoll
+    - historie : MesswertHistorie
+    - simulator : Simulator
+    - messwertDatei : MesswertCsvDatei
+    - view : KonsolenView
+    - alarmObserver : AlarmObserver
+    - anzeigeObserver : AnzeigeObserver
+    + start() : void
+    - messwertEingeben() : void
+    - simulationStarten() : void
+    - messwerteLaden() : void
+    - messwerteSpeichern() : void
+    - umschalten(o : MaschinenObserver, name : String) : void
+    - verarbeiteUndZeige(m : Messwert) : void
+  }
+}
+
+package model {
+  interface MaschinenObserver <<Observer>> {
+    + aktualisiere(maschine : Maschine, messwert : Messwert) : void
+  }
+
+  class Ueberwachung <<Subject>> {
+    - maschinen : Map<String, Maschine>
+    - observer : List<MaschinenObserver>
+    - protokoll : Ereignisprotokoll
+    + maschineHinzufuegen(m : Maschine) : void
+    + getMaschinen() : List<Maschine>
+    + anmelden(o : MaschinenObserver) : void
+    + abmelden(o : MaschinenObserver) : void
+    + istAngemeldet(o : MaschinenObserver) : boolean
+    + getAnzahlObserver() : int
+    + verarbeiteMesswert(m : Messwert) : boolean
+    - benachrichtigeObserver(maschine : Maschine, m : Messwert) : void
+  }
+
+  class AlarmObserver <<ConcreteObserver>> {
+    - protokoll : Ereignisprotokoll
+    + aktualisiere(maschine : Maschine, messwert : Messwert) : void
+  }
+
+  class MesswertHistorie <<ConcreteObserver>> {
+    - messwerte : List<Messwert>
+    + aktualisiere(maschine : Maschine, messwert : Messwert) : void
+    + getMesswerte() : List<Messwert>
+    + getAnzahl() : int
+  }
+
+  class Maschine {
+    - id : String
+    - name : String
+    - maxTemperaturC : double
+    - maxDrehzahlUMin : int
+    - aktuellerMesswert : Messwert
+    + istTemperaturZuHoch(m : Messwert) : boolean
+    + istDrehzahlZuHoch(m : Messwert) : boolean
+    + getAktuellerMesswert() : Messwert
+    ~ setAktuellerMesswert(m : Messwert) : void
+  }
+
+  class Messwert {
+    - zeitpunkt : LocalDateTime
+    - maschinenId : String
+    - temperaturC : double
+    - drehzahlUMin : int
+    - status : Status
+    + Messwert(zeitpunkt, maschinenId, temperaturC, drehzahlUMin, status)
+  }
+
+  enum Status {
+    LAEUFT
+    STOPP
+    + {static} vonText(text : String) : Status
+  }
+
+  class Ereignisprotokoll {
+    - ereignisse : List<Ereignis>
+    + eintragen(zeitpunkt : LocalDateTime, text : String) : void
+    + getEreignisse() : List<Ereignis>
+    + getEreignisseAb(index : int) : List<Ereignis>
+    + getAnzahl() : int
+  }
+
+  class Ereignis {
+    - zeitpunkt : LocalDateTime
+    - beschreibung : String
+  }
+
+  class Simulator {
+    - zufall : Random
+    + erzeugeMesswert(maschine : Maschine, zeitpunkt : LocalDateTime) : Messwert
+  }
+}
+
+package view {
+  class KonsolenView {
+    - scanner : Scanner
+    + zeigeMenue(alarmAktiv : boolean, anzeigeAktiv : boolean) : void
+    + leseEingabe(frage : String) : String
+    + leseEingabeMitVorschlag(frage : String, vorschlag : String) : String
+    + zeigeMaschinen(maschinen : List<Maschine>) : void
+    + zeigeMesswert(maschine : Maschine, m : Messwert) : void
+    + zeigeEreignisse(e : List<Ereignis>) : void
+    + zeigeProtokoll(e : List<Ereignis>) : void
+    + zeigeWarnungen(w : List<String>) : void
+    + zeigeMeldung(text : String) : void
+    + zeigeFehler(text : String) : void
+  }
+
+  class AnzeigeObserver <<ConcreteObserver>> {
+    - view : KonsolenView
+    + aktualisiere(maschine : Maschine, messwert : Messwert) : void
+  }
+}
+
+package persistence {
+  class MaschinenCsvDatei {
+    + laden(datei : Path) : List<Maschine>
+  }
+  class MesswertCsvDatei {
+    + {static} KOPFZEILE : String
+    + speichern(datei : Path, messwerte : List<Messwert>) : void
+    + laden(datei : Path) : LadeErgebnis
+  }
+  class LadeErgebnis {
+    - messwerte : List<Messwert>
+    - fehler : List<String>
+  }
+}
+
+' ---------- Observer-Pattern ----------
+Ueberwachung "1" o-- "0..*" MaschinenObserver : benachrichtigt >
+MaschinenObserver <|.. AlarmObserver
+MaschinenObserver <|.. MesswertHistorie
+MaschinenObserver <|.. AnzeigeObserver
+
+' ---------- Model-Beziehungen ----------
+Ueberwachung "1" o-- "0..*" Maschine : verwaltet >
+Ueberwachung --> "1" Ereignisprotokoll
+AlarmObserver --> "1" Ereignisprotokoll
+Ereignisprotokoll "1" *-- "0..*" Ereignis
+Maschine --> "0..1" Messwert : aktuellerMesswert
+Messwert --> "1" Status
+MesswertHistorie --> "0..*" Messwert
+Simulator ..> Messwert : erzeugt
+
+' ---------- View / Controller / Persistenz ----------
+AnzeigeObserver --> "1" KonsolenView
+UeberwachungsController --> Ueberwachung
+UeberwachungsController --> KonsolenView
+UeberwachungsController --> MesswertCsvDatei
+UeberwachungsController --> Simulator
+UeberwachungsController --> MesswertHistorie
+MesswertCsvDatei ..> LadeErgebnis : erzeugt
+MaschinenCsvDatei ..> Maschine : erzeugt
+Main ..> UeberwachungsController : erzeugt
+Main ..> MaschinenCsvDatei : nutzt
+
+legend bottom left
+  Sichtbarkeit: + public, - private, ~ package-private, unterstrichen = static
+  Einfache Getter (getId, getName, getZeitpunkt ...) sind nicht dargestellt.
+  Observer-Pattern: Subject = Ueberwachung, Observer = MaschinenObserver,
+  ConcreteObserver = AlarmObserver, MesswertHistorie, AnzeigeObserver
+endlegend
+@enduml
