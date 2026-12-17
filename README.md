@@ -221,8 +221,10 @@ welche Messwerte er bekommt.
 
 ![Klassendiagramm](docs/uml/klassendiagramm.png)
 
-Dateien in `docs/uml/`: `klassendiagramm.png`, `klassendiagramm.svg` (verlustfrei zoombar),
-`klassendiagramm.puml` (PlantUML-Quelle).
+Dateien in `docs/uml/`:
+- `klassendiagramm.drawio`: bearbeitbare Version, öffnen mit [draw.io](https://app.diagrams.net) (*Datei → Öffnen von → Gerät*)
+- `klassendiagramm.png` und `klassendiagramm.svg` (verlustfrei zoombar)
+- `klassendiagramm.puml` (PlantUML-Quelle)
 
 **Zu den Versionen:** Es gibt eine Version des Diagramms, die dem finalen Code entspricht.
 Wie sich der Entwurf entwickelt hat, zeigt die Git-Historie:
