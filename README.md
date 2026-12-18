@@ -298,6 +298,7 @@ maschinenueberwachung/
 │   └── persistence/    MesswertCsvDateiTest
 ├── daten/              maschinen.csv, messwerte.csv, messwerte_fehlerhaft.csv
 └── docs/
+    ├── handout.pdf     Handout zur Präsentation
     ├── uml/            Klassendiagramm
     └── vorgaben/       Original-Vorgaben (maschinen.json, messwerte.csv, erwartete_ergebnisse.txt)
 ```
