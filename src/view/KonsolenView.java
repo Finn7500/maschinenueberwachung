@@ -2,11 +2,13 @@ package view;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 import model.Ereignis;
 import model.Maschine;
 import model.Messwert;
+import model.TemperaturStatistik;
 
 /**
  * VIEW: Die EINZIGE Klasse mit System.out und Scanner.
@@ -31,6 +33,7 @@ public class KonsolenView {
         System.out.println(" 6) Ereignisprotokoll anzeigen");
         System.out.println(" 7) Alarm-Observer "   + (alarmAktiv   ? "abmelden  [aktiv]" : "anmelden  [aus]"));
         System.out.println(" 8) Anzeige-Observer " + (anzeigeAktiv ? "abmelden  [aktiv]" : "anmelden  [aus]"));
+        System.out.println(" 9) Temperatur-Statistik anzeigen");
         System.out.println(" 0) Beenden");
     }
 
@@ -92,6 +95,21 @@ public class KonsolenView {
     public void zeigeWarnungen(List<String> warnungen) {
         for (String w : warnungen) {
             System.out.println("[Warnung]  " + w);
+        }
+    }
+
+    public void zeigeStatistik(List<Maschine> maschinen, Map<String, TemperaturStatistik> statistiken) {
+        System.out.println();
+        System.out.printf("%-4s %-14s %7s %9s %9s %13s%n", "ID", "Name", "Werte", "min °C", "max °C", "Schnitt °C");
+        System.out.println("-".repeat(62));
+        for (Maschine m : maschinen) {
+            TemperaturStatistik s = statistiken.get(m.getId());
+            if (s == null) {
+                System.out.printf("%-4s %-14s %7d %9s %9s %13s%n", m.getId(), m.getName(), 0, "-", "-", "-");
+            } else {
+                System.out.printf("%-4s %-14s %7d %9.1f %9.1f %13.1f%n", m.getId(), m.getName(),
+                        s.getAnzahl(), s.getMinimum(), s.getMaximum(), s.getDurchschnitt());
+            }
         }
     }
 

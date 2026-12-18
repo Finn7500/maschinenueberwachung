@@ -10,6 +10,7 @@ import model.Ereignisprotokoll;
 import model.Maschine;
 import model.MesswertHistorie;
 import model.Simulator;
+import model.StatistikObserver;
 import model.Ueberwachung;
 import persistence.MaschinenCsvDatei;
 import persistence.MesswertCsvDatei;
@@ -55,10 +56,14 @@ public class Main {
         ueberwachung.anmelden(alarmObserver);
         ueberwachung.anmelden(historie);
 
+        // Erweiterung: vierter Observer – an der Ueberwachung musste dafür nichts geändert werden
+        StatistikObserver statistikObserver = new StatistikObserver();
+        ueberwachung.anmelden(statistikObserver);
+
         // 4) Controller bekommt alles und startet
         UeberwachungsController controller = new UeberwachungsController(
                 ueberwachung, protokoll, historie, new Simulator(), new MesswertCsvDatei(),
-                view, alarmObserver, anzeigeObserver);
+                view, alarmObserver, anzeigeObserver, statistikObserver);
         controller.start();
     }
 }

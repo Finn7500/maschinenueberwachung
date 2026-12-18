@@ -72,6 +72,7 @@ Nach dem Start werden die Maschinen aus `daten/maschinen.csv` geladen und das Me
 | 6 | Ereignisprotokoll anzeigen | Alle Alarme und abgewiesenen Datensätze |
 | 7 | Alarm-Observer an-/abmelden | Schaltet die Grenzwertprüfung zur Laufzeit ein oder aus |
 | 8 | Anzeige-Observer an-/abmelden | Schaltet die Live-Ausgabe neuer Messwerte ein oder aus |
+| 9 | Temperatur-Statistik anzeigen | Minimum, Maximum und Durchschnitt der Temperatur je Maschine |
 | 0 | Beenden | |
 
 ### Kurze Demo (entspricht den vorgegebenen erwarteten Ergebnissen)
@@ -91,7 +92,7 @@ Nach dem Start werden die Maschinen aus `daten/maschinen.csv` geladen und das Me
 
 | Package | Rolle | Klassen | Darf nicht |
 |---|---|---|---|
-| `model` | Fachlogik, Regeln, Observer-Pattern | `Ueberwachung`, `MaschinenObserver`, `AlarmObserver`, `MesswertHistorie`, `Maschine`, `Messwert`, `Status`, `Ereignisprotokoll`, `Ereignis`, `Simulator` | Ein- oder Ausgabe (`System.out`, `Scanner`) |
+| `model` | Fachlogik, Regeln, Observer-Pattern | `Ueberwachung`, `MaschinenObserver`, `AlarmObserver`, `MesswertHistorie`, `Maschine`, `Messwert`, `Status`, `Ereignisprotokoll`, `Ereignis`, `Simulator`, `StatistikObserver`, `TemperaturStatistik` | Ein- oder Ausgabe (`System.out`, `Scanner`) |
 | `view` | Darstellung und Eingabe | `KonsolenView`, `AnzeigeObserver` | Fachliche Entscheidungen treffen |
 | `controller` | Koordination: Menüauswahl → Model aufrufen → View anzeigen lassen | `UeberwachungsController` | Fachregeln enthalten |
 | `persistence` | Lesen und Schreiben der CSV-Dateien | `MaschinenCsvDatei`, `MesswertCsvDatei`, `LadeErgebnis` | Konsolenausgabe |
@@ -129,6 +130,7 @@ Mit Observer kennt die zentrale Klasse nur noch eine **Liste von Beobachtern** u
 | **ConcreteObserver** | `model.AlarmObserver` | Prüft die Grenzwerte und trägt Alarme ins Ereignisprotokoll ein |
 | **ConcreteObserver** | `model.MesswertHistorie` | Merkt sich jeden Messwert (Grundlage für das Speichern) |
 | **ConcreteObserver** | `view.AnzeigeObserver` | Gibt jeden neuen Messwert über die `KonsolenView` aus |
+| **ConcreteObserver** | `model.StatistikObserver` | Führt je Maschine Minimum, Maximum und Durchschnitt der Temperatur (Erweiterung) |
 
 `AnzeigeObserver` liegt bewusst im Package `view`, weil er Ausgaben macht. Er implementiert
 trotzdem das Interface aus `model`. Das ist erlaubt, weil die View das Model kennen darf, aber
@@ -156,7 +158,9 @@ Nutzer wählt "4" (CSV laden)
 
 - **Neues Modul**, z. B. ein E-Mail-Alarm oder eine Statistik: neue Klasse, die `MaschinenObserver`
   implementiert, in `Main` mit `ueberwachung.anmelden(...)` registrieren. `Ueberwachung` bleibt unverändert.
-  Genau so ist `MesswertHistorie` nachträglich dazugekommen.
+  Genau so sind `MesswertHistorie` und später `StatistikObserver` dazugekommen: Für die Statistik wurden
+  nur `StatistikObserver` und `TemperaturStatistik` neu geschrieben, ein Menüpunkt ergänzt und der Observer
+  in `Main` angemeldet. `Ueberwachung` und die anderen Observer blieben unverändert.
 - **ESP32 als Messquelle** (optionale Erweiterung): Eine neue Klasse empfängt die Werte des ESP32,
   baut daraus `Messwert`-Objekte und ruft `ueberwachung.verarbeiteMesswert(...)` auf, genau wie
   heute der Simulator oder das CSV-Laden. Die Observer-Schnittstelle bleibt dabei unverändert.
@@ -204,13 +208,14 @@ Nutzer wählt "4" (CSV laden)
 
 ## Tests
 
-16 JUnit-5-Tests in drei Klassen, ausführbar über *Run As → JUnit Test*.
+18 JUnit-5-Tests in vier Klassen, ausführbar über *Run As → JUnit Test*.
 
 | Testklasse | Was wird geprüft |
 |---|---|
 | `UeberwachungTest` (8) | Die vier vorgegebenen Fälle (M01 Temperaturalarm, M02 Drehzahlalarm, M03 kein Alarm, M99 abgewiesen); Grenzwert genau erreicht → kein Alarm; abgemeldeter Observer wird nicht mehr benachrichtigt, andere schon; Observer kann nicht doppelt angemeldet werden; angenommener Wert wird zum aktuellen Wert der Maschine |
 | `MesswertTest` (4) | Fehlerfälle: negative Drehzahl, leere Maschinen-ID, unplausible Temperatur, unbekannter Status-Text |
 | `MesswertCsvDateiTest` (4) | Speichern und Laden ergibt identische Werte; kaputte Zeilen werden übersprungen, gültige übernommen; vorgegebene `messwerte.csv` wird vollständig gelesen; fehlende Datei führt zu `IOException` |
+| `StatistikObserverTest` (2) | Minimum, Maximum und Durchschnitt werden pro Maschine richtig berechnet; abgewiesene Datensätze und Maschinen ohne Messwert erscheinen nicht in der Statistik |
 
 Für die Observer-Tests wird ein eigener Test-Observer (`ZaehlObserver`) verwendet, der nur mitzählt,
 welche Messwerte er bekommt.
@@ -235,6 +240,7 @@ Wie sich der Entwurf entwickelt hat, zeigt die Git-Historie:
 | Model erweitert | `MesswertHistorie` als dritter Observer, `Simulator`, Validierung in `Messwert`/`Maschine` | Speichern braucht eine Liste aller Werte; Simulation ist Pflicht; ungültige Werte abfangen |
 | Persistenz | Neues Package `persistence`, Stammdaten von JSON nach CSV | Pflichtfunktion Speichern/Laden, einheitliches Format |
 | Bedienoberfläche | Menüpunkte 3–8, `LadeErgebnis` für Fehlerzeilen | Alle Pflichtfunktionen bedienbar machen |
+| Erweiterung Statistik | `StatistikObserver` und `TemperaturStatistik`, Menüpunkt 9 | Zeigt, dass ein neuer Observer ohne Änderung am Subject ergänzt werden kann |
 
 ---
 
@@ -250,6 +256,7 @@ Wie sich der Entwurf entwickelt hat, zeigt die Git-Historie:
 | Grenzwertalarm | ✅ | `AlarmObserver` |
 | Ereignisprotokoll | ✅ | `Ereignisprotokoll`, Menü 6 |
 | Beobachter können angemeldet und abgemeldet werden | ✅ | `Ueberwachung.anmelden/abmelden`, Menü 7 und 8 |
+| Zusatz: Temperatur-Statistik als vierter Observer | ✅ | `StatistikObserver`, Menü 9 |
 | Messwerte werden gespeichert und geladen | ✅ | `MesswertCsvDatei`, Menü 4 und 5 |
 | Unbekannte Maschine (M99) abweisen und protokollieren | ✅ | `Ueberwachung.verarbeiteMesswert` |
 
@@ -264,7 +271,7 @@ Wie sich der Entwurf entwickelt hat, zeigt die Git-Historie:
 | Persistenz über CSV, Entscheidung dokumentiert | ✅ |
 | Git mit nachvollziehbaren Commits, README | ✅ |
 | Konsolenoberfläche | ✅ |
-| Optional: JUnit-Tests (mind. 5) | ✅ 16 Tests |
+| Optional: JUnit-Tests (mind. 5) | ✅ 18 Tests |
 | Optional: Eingaben validieren, Fehler behandeln | ✅ |
 
 ### Offen / mögliche Erweiterungen
@@ -288,7 +295,7 @@ maschinenueberwachung/
 │   ├── persistence/    CSV lesen und schreiben
 │   └── view/           KonsolenView, AnzeigeObserver
 ├── test/
-│   ├── model/          UeberwachungTest, MesswertTest
+│   ├── model/          UeberwachungTest, MesswertTest, StatistikObserverTest
 │   └── persistence/    MesswertCsvDateiTest
 ├── daten/              maschinen.csv, messwerte.csv, messwerte_fehlerhaft.csv
 └── docs/

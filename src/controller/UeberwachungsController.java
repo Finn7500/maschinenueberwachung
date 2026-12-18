@@ -15,6 +15,7 @@ import model.MaschinenObserver;
 import model.MesswertHistorie;
 import model.Messwert;
 import model.Simulator;
+import model.StatistikObserver;
 import model.Status;
 import model.Ueberwachung;
 import persistence.LadeErgebnis;
@@ -40,11 +41,13 @@ public class UeberwachungsController {
     private final KonsolenView view;
     private final AlarmObserver alarmObserver;
     private final AnzeigeObserver anzeigeObserver;
+    private final StatistikObserver statistikObserver;
 
     public UeberwachungsController(Ueberwachung ueberwachung, Ereignisprotokoll protokoll,
                                    MesswertHistorie historie, Simulator simulator,
                                    MesswertCsvDatei messwertDatei, KonsolenView view,
-                                   AlarmObserver alarmObserver, AnzeigeObserver anzeigeObserver) {
+                                   AlarmObserver alarmObserver, AnzeigeObserver anzeigeObserver,
+                                   StatistikObserver statistikObserver) {
         this.ueberwachung = ueberwachung;
         this.protokoll = protokoll;
         this.historie = historie;
@@ -53,6 +56,7 @@ public class UeberwachungsController {
         this.view = view;
         this.alarmObserver = alarmObserver;
         this.anzeigeObserver = anzeigeObserver;
+        this.statistikObserver = statistikObserver;
     }
 
     /** Hauptschleife: Menü zeigen, Auswahl lesen, reagieren – bis "0". */
@@ -72,6 +76,7 @@ public class UeberwachungsController {
                 case "6" -> view.zeigeProtokoll(protokoll.getEreignisse());
                 case "7" -> umschalten(alarmObserver, "Alarm-Observer");
                 case "8" -> umschalten(anzeigeObserver, "Anzeige-Observer");
+                case "9" -> view.zeigeStatistik(ueberwachung.getMaschinen(), statistikObserver.getStatistiken());
                 case "0" -> laeuft = false;
                 default  -> view.zeigeFehler("Unbekannte Auswahl: " + auswahl);
             }

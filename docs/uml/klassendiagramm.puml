@@ -26,6 +26,7 @@ package controller {
     - view : KonsolenView
     - alarmObserver : AlarmObserver
     - anzeigeObserver : AnzeigeObserver
+    - statistikObserver : StatistikObserver
     + start() : void
     - messwertEingeben() : void
     - simulationStarten() : void
@@ -107,6 +108,25 @@ package model {
     - beschreibung : String
   }
 
+  class StatistikObserver <<ConcreteObserver>> {
+    - statistiken : Map<String, TemperaturStatistik>
+    + aktualisiere(maschine : Maschine, messwert : Messwert) : void
+    + getStatistik(maschinenId : String) : TemperaturStatistik
+    + getStatistiken() : Map<String, TemperaturStatistik>
+  }
+
+  class TemperaturStatistik {
+    - anzahl : int
+    - summe : double
+    - minimum : double
+    - maximum : double
+    + hinzufuegen(temperaturC : double) : void
+    + getAnzahl() : int
+    + getMinimum() : double
+    + getMaximum() : double
+    + getDurchschnitt() : double
+  }
+
   class Simulator {
     - zufall : Random
     + erzeugeMesswert(maschine : Maschine, zeitpunkt : LocalDateTime) : Messwert
@@ -123,6 +143,7 @@ package view {
     + zeigeMesswert(maschine : Maschine, m : Messwert) : void
     + zeigeEreignisse(e : List<Ereignis>) : void
     + zeigeProtokoll(e : List<Ereignis>) : void
+    + zeigeStatistik(maschinen : List<Maschine>, s : Map) : void
     + zeigeWarnungen(w : List<String>) : void
     + zeigeMeldung(text : String) : void
     + zeigeFehler(text : String) : void
@@ -154,6 +175,8 @@ Ueberwachung "1" o-- "0..*" MaschinenObserver : benachrichtigt >
 MaschinenObserver <|.. AlarmObserver
 MaschinenObserver <|.. MesswertHistorie
 MaschinenObserver <|.. AnzeigeObserver
+MaschinenObserver <|.. StatistikObserver
+StatistikObserver "1" *-- "0..*" TemperaturStatistik
 
 ' ---------- Model-Beziehungen ----------
 Ueberwachung "1" o-- "0..*" Maschine : verwaltet >
@@ -179,8 +202,8 @@ Main ..> MaschinenCsvDatei : nutzt
 
 legend bottom left
   Sichtbarkeit: + public, - private, ~ package-private, unterstrichen = static
-  Einfache Getter (getId, getName, getZeitpunkt ...) sind nicht dargestellt.
+  Einfache Getter (getId, getName ...) und private Hilfsmethoden sind nicht dargestellt.
   Observer-Pattern: Subject = Ueberwachung, Observer = MaschinenObserver,
-  ConcreteObserver = AlarmObserver, MesswertHistorie, AnzeigeObserver
+  ConcreteObserver = AlarmObserver, MesswertHistorie, AnzeigeObserver, StatistikObserver
 endlegend
 @enduml
